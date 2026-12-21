@@ -15,6 +15,7 @@ if (navigator.userAgentData && navigator.userAgentData.brands.some((b) => /Chrom
 const canvas = $("out");
 const dpr = window.devicePixelRatio || 1;
 const r = new AsciiRenderer(canvas);
+r.fill = true;                                       // right to the edges, no blank strip
 const S = r.settings;
 const store = {
   get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
@@ -194,9 +195,7 @@ document.addEventListener("keydown", (e) => {
 
 // ================================================================ pointer: screen pixels -> character cells
 function toCell(e) {
-  const [cols, rows] = r.gridSize();
-  const ox = Math.floor((canvas.width - cols * r.cellW) / 2), oy = Math.floor((canvas.height - rows * r.cellH) / 2);
-  return [(e.clientX * dpr - ox) / r.cellW, (e.clientY * dpr - oy) / r.cellH];
+  return r.toCell(e.clientX * dpr, e.clientY * dpr);
 }
 canvas.addEventListener("pointermove", (e) => {
   if (!scene || !sized || snap.active) return;
